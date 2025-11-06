@@ -42,12 +42,12 @@ const ActivityTableRow = ({ item, onEdit, onDelete }) => {
     const participants = isMeeting ? (item.participants || 'N/A') : 'N/A';
     
     return (
-        <tr className="hover:bg-amber-50/30">
+        <tr className="hover:bg-sky-50/30">
             <td className="px-6 py-2 text-sm font-medium text-gray-900 whitespace-nowrap">{item.date}</td>
             <td className="px-6 py-2 text-sm text-gray-500 capitalize">{item.activityType}</td>
             <td className="px-6 py-2 text-sm text-gray-500 truncate max-w-[150px]" title={item.institution}>{item.institution || 'N/A'}</td>
             <td className="px-6 py-2 text-sm text-gray-500 truncate max-w-[150px]" title={item.tema}>{item.tema || 'N/A'}</td>
-            <td className={`px-6 py-2 text-sm ${isMeeting ? 'text-blue-600' : 'text-gray-400'}`}>{meetingMode}</td>
+            <td className={`px-6 py-2 text-sm ${isMeeting ? 'text-sky-600' : 'text-gray-400'}`}>{meetingMode}</td>
             <td className="px-6 py-2 text-sm text-gray-500">{timeSpent}</td>
             <td className="px-6 py-2 text-sm text-gray-500 truncate max-w-[120px]" title={participants}>{participants}</td>
             
@@ -69,7 +69,8 @@ const ActivityTableRow = ({ item, onEdit, onDelete }) => {
                 <div className="flex space-x-2 justify-end">
                     <button
                         onClick={() => onEdit(item)}
-                        className="text-amber-600 hover:text-amber-900 p-1 rounded-full hover:bg-gray-200 transition"
+                        // Updated text color from amber-600 to sky-600
+                        className="text-sky-600 hover:text-sky-900 p-1 rounded-full hover:bg-gray-200 transition"
                         title="Edit Record"
                     >
                         <Edit className="w-4 h-4" />
@@ -135,13 +136,15 @@ const TableHeaderWithControls = ({ column, currentSort, onSortChange, onFilterCh
                             placeholder={`Search ${column.label}`}
                             value={currentFilters[column.key] || ''}
                             onChange={(e) => onFilterChange(column.key, e.target.value)}
-                            className="text-xs p-1 border border-gray-300 rounded-lg focus:ring-amber-500 focus:border-amber-500 min-w-[80px] text-gray-700"
+                            // Updated focus ring/border color
+                            className="text-xs p-1 border border-gray-300 rounded-lg focus:ring-sky-500 focus:border-sky-500 min-w-[80px] text-gray-700"
                         />
                     ) : (
                         <select
                             value={currentFilters[column.key] || ALL_FILTER_OPTION}
                             onChange={(e) => onFilterChange(column.key, e.target.value)}
-                            className="text-xs p-1 border border-gray-300 rounded-lg bg-white focus:ring-amber-500 focus:border-amber-500 min-w-[80px] text-gray-700"
+                            // Updated focus ring/border color
+                            className="text-xs p-1 border border-gray-300 rounded-lg bg-white focus:ring-sky-500 focus:border-sky-500 min-w-[80px] text-gray-700"
                         >
                             <option value={ALL_FILTER_OPTION}>{ALL_FILTER_OPTION}</option>
                             {options.map(option => (
@@ -268,7 +271,8 @@ const ActivityLogTable = ({ db, onOpenForm }) => {
     if (isLoading) {
         return (
             <div className="flex justify-center items-center h-48">
-                <Loader2 className="w-6 h-6 text-amber-600 animate-spin" />
+                {/* Updated spinner color from amber-600 to sky-600 */}
+                <Loader2 className="w-6 h-6 text-sky-600 animate-spin" />
                 <p className="ml-3 text-gray-600">Loading activity records...</p>
             </div>
         );
@@ -280,7 +284,8 @@ const ActivityLogTable = ({ db, onOpenForm }) => {
                 <h3 className="text-lg font-semibold text-gray-800">Activity Records ({filteredAndSortedItems.length} items)</h3>
                 <button
                     onClick={() => onOpenForm('activity')}
-                    className="flex items-center space-x-2 bg-amber-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-amber-700 transition shadow-md"
+                    // Updated button colors from amber-600/700 to sky-600/700
+                    className="flex items-center space-x-2 bg-sky-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-sky-700 transition shadow-md"
                 >
                     <PlusCircle className="w-4 h-4" />
                     <span>Add New Activity</span>

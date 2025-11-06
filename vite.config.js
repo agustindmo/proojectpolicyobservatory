@@ -1,3 +1,5 @@
+// agustindmo/proojectpolicyobservatory/proojectpolicyobservatory-75d985a6591d693498f85f4d34b6bcecf841c6b1/vite.config.js
+
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite' // Keep this import
@@ -16,4 +18,5 @@ export default defineConfig({
       },
     }),
   ],
+  // REMOVED optimizeDeps entry, as dynamic imports handle it now.
 })

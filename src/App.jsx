@@ -127,11 +127,22 @@ function AppContent() {
         };
     }, []);
 
-    // Effect to handle navigation when role changes
+    // Effect to handle navigation when role changes (CORREGIDO para Director/User)
     useEffect(() => {
-        if (role === 'admin' && activeView !== 'user_admin' && activeView !== 'policy_data' && activeView !== 'activity_log') {
+        const adminViews = ['user_admin', 'policy_data', 'activity_log', 'resumen', 'logros', 'objectivos', 'stakeholder_map', 'agenda_view'];
+        const directorViews = ['resumen', 'logros', 'objectivos', 'stakeholder_map', 'agenda_view'];
+        const userViews = ['resumen', 'logros'];
+        
+        // Admin: Redirect only if on a non-allowed view (like a placeholder view)
+        if (role === 'admin' && !adminViews.includes(activeView)) {
             setActiveView('user_admin'); 
-        } else if ((role === 'director' || role === 'user') && activeView !== 'resumen' && activeView !== 'logros') {
+        } 
+        // Director: Redirect only if on a view outside their list (e.g., admin-only views)
+        else if (role === 'director' && !directorViews.includes(activeView)) {
+            setActiveView('resumen');
+        } 
+        // User: Redirect if trying to access any view other than resumen or logros.
+        else if (role === 'user' && !userViews.includes(activeView)) {
             setActiveView('resumen');
         }
     }, [role, activeView]);
@@ -153,8 +164,9 @@ function AppContent() {
         // If app hasn't initialized yet, show loading screen
         if (!isReady) {
             return (
-                <div className="flex justify-center items-center h-screen bg-gray-50">
-                    <Loader2 className="w-8 h-8 text-amber-600 animate-spin" />
+                <div className="flex justify-center items-center h-screen bg-[#FAFAFA]">
+                    {/* Updated text-amber-600 to text-sky-600 */}
+                    <Loader2 className="w-8 h-8 text-sky-600 animate-spin" />
                     <p className="ml-3 text-gray-600">Initializing Firebase services...</p>
                  </div>
             );
@@ -188,7 +200,7 @@ function AppContent() {
         // activity_log -> ActivityLogDashboard
         // resumen -> DirectorDashboardDisplay (Director View)
         // logros -> UserDashboardDisplay (User View)
-        // objectives -> ObjectivesDashboard
+        // objectivos -> ObjectivesDashboard
         // stakeholder_map -> StakeholderMapDashboard
         // agenda_view -> AgendaDashboard
         switch (activeView) {
@@ -202,7 +214,7 @@ function AppContent() {
                 return <DirectorDashboardDisplay db={dbInstance} />;
             case 'logros':
                 return <UserDashboardDisplay db={dbInstance} />;
-            case 'objectivos': 
+            case 'objectivos':
                 return <ObjectivesDashboard db={dbInstance} />;
             case 'stakeholder_map': 
                 return <StakeholderMapDashboard db={dbInstance} />;
@@ -232,8 +244,9 @@ function AppContent() {
         // 2. Show Initialization/Loading Screen if app is not ready
         if (!isReady) {
              return (
-                <div className="flex justify-center items-center h-screen bg-gray-50">
-                    <Loader2 className="w-8 h-8 text-amber-600 animate-spin" />
+                <div className="flex justify-center items-center h-screen bg-[#FAFAFA]">
+                    {/* Updated text-amber-600 to text-sky-600 */}
+                    <Loader2 className="w-8 h-8 text-sky-600 animate-spin" />
                     <p className="ml-3 text-gray-600">Initializing system components...</p>
                  </div>
             );
@@ -264,7 +277,8 @@ function AppContent() {
     };
 
     return (
-        <div className="font-sans min-h-screen bg-gray-50">
+        // Set base background color to #FAFAFA
+        <div className="font-sans min-h-screen bg-[#FAFAFA]">
             {/* Language Toggle Button */}
             <button
                 onClick={toggleLanguage}

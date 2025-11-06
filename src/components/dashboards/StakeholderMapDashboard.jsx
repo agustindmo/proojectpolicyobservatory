@@ -25,7 +25,8 @@ const TabButton = ({ isActive, onClick, label }) => (
         onClick={onClick}
         className={`px-4 py-2 text-sm font-semibold transition-all duration-300 rounded-t-lg 
             ${isActive 
-                ? 'bg-amber-600 text-white shadow-md' 
+                // Updated active color from amber-600 to sky-600
+                ? 'bg-sky-600 text-white shadow-md' 
                 : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`
         }
     >
@@ -52,8 +53,8 @@ const TreemapMock = ({ data }) => {
         .slice(0, 10); 
     
     const total = entries.reduce((sum, [, count]) => sum + count, 0);
-    // Use a larger color set for individual stakeholders
-    const colors = ['bg-amber-600', 'bg-sky-500', 'bg-green-500', 'bg-purple-400', 'bg-orange-400', 'bg-red-500', 'bg-indigo-500', 'bg-teal-500', 'bg-pink-500', 'bg-yellow-500'];
+    // Use the primary palette (sky-600) and other colors for distinction
+    const colors = ['bg-sky-600', 'bg-blue-500', 'bg-green-500', 'bg-purple-400', 'bg-orange-400', 'bg-red-500', 'bg-indigo-500', 'bg-teal-500', 'bg-pink-500', 'bg-yellow-500'];
 
     if (total === 0) {
         return <p className="text-gray-500 text-center py-4">No stakeholder engagement data available.</p>;
@@ -298,13 +299,15 @@ const StakeholderMapDashboard = ({ db }) => {
                                 placeholder={`Search ${column.label}`}
                                 value={currentFilters[column.key] || ''}
                                 onChange={(e) => onFilterChange(column.key, e.target.value)}
-                                className="text-xs p-1 border border-gray-300 rounded-lg focus:ring-amber-500 focus:border-amber-500 min-w-[80px] text-gray-700"
+                                // Updated focus ring/border color
+                                className="text-xs p-1 border border-gray-300 rounded-lg focus:ring-sky-500 focus:border-sky-500 min-w-[80px] text-gray-700"
                             />
                         ) : (
                             <select
                                 value={currentFilters[column.key] || ALL_FILTER_OPTION}
                                 onChange={(e) => onFilterChange(column.key, e.target.value)}
-                                className="text-xs p-1 border border-gray-300 rounded-lg bg-white focus:ring-amber-500 focus:border-amber-500 min-w-[80px] text-gray-700"
+                                // Updated focus ring/border color
+                                className="text-xs p-1 border border-gray-300 rounded-lg bg-white focus:ring-sky-500 focus:border-sky-500 min-w-[80px] text-gray-700"
                             >
                                 <option value={ALL_FILTER_OPTION}>{ALL_FILTER_OPTION}</option>
                                 {options.map(option => (
@@ -326,7 +329,8 @@ const StakeholderMapDashboard = ({ db }) => {
     if (isLoading) {
         return (
             <div className="flex justify-center items-center p-8">
-                <Loader2 className="w-8 h-8 text-amber-600 animate-spin" />
+                {/* Updated spinner color from amber-600 to sky-600 */}
+                <Loader2 className="w-8 h-8 text-sky-600 animate-spin" />
                 <p className="ml-3 text-gray-600">Loading Stakeholder Data...</p>
             </div>
         );
@@ -335,7 +339,8 @@ const StakeholderMapDashboard = ({ db }) => {
     return (
         <div className="container mx-auto p-4 sm:p-6 lg:p-8">
             <h1 className="text-3xl font-bold text-gray-800 mb-6 flex items-center">
-                <Map className="w-8 h-8 mr-3 text-amber-600" />
+                {/* Updated icon color from amber-600 to sky-600 */}
+                <Map className="w-8 h-8 mr-3 text-sky-600" />
                 Stakeholder Engagement Map
             </h1>
             
@@ -346,7 +351,8 @@ const StakeholderMapDashboard = ({ db }) => {
                     <p className="text-sm text-gray-500 mt-1">Total Unique Stakeholders Tracked</p>
                 </div>
                 <div className="p-4 bg-white rounded-xl shadow-lg flex flex-col items-center justify-center">
-                    <p className="text-4xl font-extrabold text-amber-600">{stakeholderMetrics.totalRecords}</p>
+                    {/* Updated text color from amber-600 to sky-600 */}
+                    <p className="text-4xl font-extrabold text-sky-600">{stakeholderMetrics.totalRecords}</p>
                     <p className="text-sm text-gray-500 mt-1">Total Stakeholder Engagements Logged</p>
                 </div>
             </div>
@@ -399,7 +405,7 @@ const StakeholderMapDashboard = ({ db }) => {
                         <tbody className="bg-white divide-y divide-gray-200">
                             {filteredStakeholders.length > 0 ? (
                                 filteredStakeholders.map((item, index) => (
-                                    <tr key={index} className="hover:bg-amber-50/10">
+                                    <tr key={index} className="hover:bg-sky-50/10">
                                         <td className="px-6 py-2 text-sm font-medium text-gray-900 truncate max-w-[150px]" title={item.name}>{item.name}</td>
                                         <td className="px-6 py-2 text-sm text-gray-500 capitalize">{item.ambito}</td>
                                         <td className="px-6 py-2 text-sm text-gray-500 truncate max-w-[200px]" title={item.agendaItems}>{item.agendaItems}</td>

@@ -1,13 +1,12 @@
 import React, { useState } from 'react';
-import { Crown, Loader2, Users } from 'lucide-react'; // Added Users icon
-import PolicyTable from '../tables/PolicyTable.jsx'; // NEW: The main data table view
+import { Crown, Loader2, Users } from 'lucide-react'; 
+import PolicyTable from '../tables/PolicyTable.jsx'; 
 import AgendaForm from '../forms/AgendaForm.jsx';
 import MilestoneForm from '../forms/MilestoneForm.jsx';
-import UserAdminDashboard from './UserAdminDashboard.jsx'; // NEW: Import the admin panel
+import UserAdminDashboard from './UserAdminDashboard.jsx'; 
 
-const AdminDashboard = ({ userId, db, view: initialView = 'policy_data' }) => { 
+const AdminDashboard = ({ userId, db, view: initialView = 'table' }) => { 
     // State to toggle between the Table view and the Form view
-    // Note: 'user_admin' is now handled by the Sidebar navigation in App.jsx
     const [view, setView] = useState(initialView); 
     // State to hold the record being edited, or null for new entry
     const [activeRecord, setActiveRecord] = useState(null); 
@@ -73,7 +72,8 @@ const AdminDashboard = ({ userId, db, view: initialView = 'policy_data' }) => {
     return (
         <div className="container mx-auto p-4 sm:p-6 lg:p-8">
             <h1 className="text-3xl font-bold text-gray-800 mb-6 flex items-center">
-                <Crown className="w-8 h-8 mr-3 text-amber-600" />
+                {/* Updated icon color from amber-600 to sky-600 */}
+                <Crown className="w-8 h-8 mr-3 text-sky-600" />
                 Admin Panel: {view === 'table' ? 'Policy Data Management' : 'Data Entry Form'}
             </h1>
             <p className="text-sm text-gray-500 mb-4">
@@ -82,8 +82,9 @@ const AdminDashboard = ({ userId, db, view: initialView = 'policy_data' }) => {
 
             <div className="w-full">
                 {!isDbReady ? (
-                    <div className="flex flex-col items-center justify-center h-48 bg-gray-50 rounded-xl shadow-inner">
-                        <Loader2 className="w-6 h-6 text-amber-600 animate-spin" />
+                    <div className="flex flex-col items-center justify-center h-48 bg-white rounded-xl shadow-inner">
+                        {/* Updated spinner color from amber-600 to sky-600 */}
+                        <Loader2 className="w-6 h-6 text-sky-600 animate-spin" />
                         <p className="mt-3 text-gray-600">Awaiting database connection...</p>
                     </div>
                 ) : renderContent()}

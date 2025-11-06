@@ -8,7 +8,7 @@ import { AGENDA_COLUMN_OPTIONS_MAP, MILESTONE_COLUMN_OPTIONS_MAP, ALL_FILTER_OPT
 
 // Import jspdf and jspdf-autotable (required for PDF generation)
 import jsPDF from 'jspdf';
-import 'jspdf-autotable'; // This modifies the jsPDF prototype
+import 'jspdf-autotable'; // Esto modifica el prototipo de jsPDF
 
 // Define Table Structure and MetaData
 const AGENDA_COLUMNS = [
@@ -43,7 +43,7 @@ const TabButton = ({ isActive, onClick, children }) => (
         onClick={onClick}
         className={`px-4 py-2 text-sm font-semibold transition-all duration-300 rounded-t-lg 
             ${isActive 
-                ? 'bg-amber-600 text-white shadow-md' 
+                ? 'bg-sky-600 text-white shadow-md' 
                 : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`
         }
     >
@@ -51,6 +51,64 @@ const TabButton = ({ isActive, onClick, children }) => (
     </button>
 );
 
+// --- PDF EXPORT UTILITIES (Moved outside the component) ---
+
+const formatCurrency = (value) => {
+    const numericValue = parseFloat(value) || 0;
+    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(numericValue);
+};
+
+const exportTableToPDF = (data, columns, filename) => {
+    if (data.length === 0) {
+        alert(`No data available to download for ${filename.replace('.pdf', '')}.`);
+        return;
+    }
+
+    // Check if the plugin successfully modified jsPDF
+    if (typeof jsPDF.prototype.autoTable !== 'function') {
+         console.error("PDF Export Error: jspdf-autotable plugin failed to load. The 'autoTable' method is missing.");
+         alert("PDF export failed. The required table plugin could not be loaded correctly.");
+         return;
+    }
+
+    const doc = new jsPDF({ orientation: 'l' }); 
+
+    const filteredColumns = columns.filter(col => col.key !== 'actions');
+    
+    const head = [filteredColumns.map(col => col.label)];
+    const body = data.map(item => {
+        return filteredColumns.map(col => {
+            const value = item[col.key];
+            
+            if (col.key === 'ahorro' && typeof value === 'number') {
+                return formatCurrency(value);
+            }
+            if (col.key === 'archivo' || col.key === 'ayudaMemoria') {
+                return value ? 'View Link' : 'N/A';
+            }
+            if (col.key === 'situacion' && typeof value === 'string' && value.length > 50) {
+                return value.substring(0, 47) + '...';
+            }
+            return String(value || '');
+        });
+    });
+
+    doc.autoTable({
+        head: head,
+        body: body,
+        startY: 15,
+        theme: 'striped',
+        headStyles: { fillColor: [8, 145, 178] }, 
+        didDrawPage: function (data) {
+            doc.setFontSize(18);
+            doc.text(filename.replace('.pdf', ''), data.settings.margin.left, 10);
+        }
+    });
+
+    doc.save(filename);
+};
+
+// --- Main PolicyTable Component ---
 const PolicyTable = ({ db, onOpenForm, userId }) => {
     const [activeTab, setActiveTab] = useState('agenda');
     const [agendaItems, setAgendaItems] = useState([]);
@@ -77,7 +135,7 @@ const PolicyTable = ({ db, onOpenForm, userId }) => {
         }));
     };
 
-    // 1. Data Fetching and Subscription Management
+    // 1. Data Fetching and Subscription Management (unchanged)
     useEffect(() => {
         if (!db) {
             setIsLoading(true);
@@ -130,11 +188,9 @@ const PolicyTable = ({ db, onOpenForm, userId }) => {
     }, [db]);
 
 
-    // Generic Data Filter/Sort Logic
+    // Generic Data Filter/Sort Logic (unchanged)
     const processTableData = (data, searchTerm, filters, sort, columns) => {
-        // 1. Filtering
         let filteredData = data.filter(item => {
-            // Column Filters (applies to all filterable columns)
             for (const column of columns) {
                 const key = column.key;
                 const filterValue = filters[key];
@@ -143,13 +199,11 @@ const PolicyTable = ({ db, onOpenForm, userId }) => {
 
                 const itemValue = String(item[key] || '');
 
-                // Text field search/filter (partial match)
                 if (!column.optionsKey) {
                     if (!itemValue.toLowerCase().includes(filterValue.toLowerCase())) {
                         return false;
                     }
                 } 
-                // Dropdown filter (exact match)
                 else if (itemValue !== filterValue) {
                     return false;
                 }
@@ -157,12 +211,11 @@ const PolicyTable = ({ db, onOpenForm, userId }) => {
             return true;
         });
 
-        // 2. Sorting
         if (sort.key) {
             filteredData.sort((a, b) => {
                 const column = columns.find(c => c.key === sort.key);
                 const aValue = a[sort.key] || (column?.type === 'number' ? -Infinity : '');
-                const bValue = b[sort.key] || (column?.type === 'number' ? -Infinity : '');
+                const bValue = b[column.key] || (column?.type === 'number' ? -Infinity : '');
                 
                 if (column?.type === 'number') {
                     return (sort.direction === 'asc' ? 1 : -1) * (aValue - bValue);
@@ -200,8 +253,9 @@ const PolicyTable = ({ db, onOpenForm, userId }) => {
         }
     };
     
-    // Custom Table Header Component with controls
+    // Custom Table Header Component with controls (unchanged)
     const TableHeaderWithControls = ({ column, currentSort, onSortChange, onFilterChange, filterOptions, currentFilters, dataItems }) => {
+        // ... (Header logic remains the same)
         if (column.key === 'actions') {
             return (
                 <th key={column.key} className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -213,21 +267,17 @@ const PolicyTable = ({ db, onOpenForm, userId }) => {
         const isSorted = currentSort.key === column.key;
         const sortIcon = isSorted ? (currentSort.direction === 'asc' ? <ArrowUp className="w-3 h-3 ml-1" /> : <ArrowDown className="w-3 h-3 ml-1" />) : null;
         
-        // Determine filter options dynamically
         let options = [];
         if (column.filterable) {
             if (column.optionsKey) {
-                 // Use predefined options for static lists
-                options = filterOptions[column.optionsKey] || [];
+                 options = filterOptions[column.optionsKey] || [];
             } else {
-                // Generate dynamic options for text fields (not strictly needed in this context, but kept for robustness)
                 const uniqueValues = [...new Set(dataItems.map(item => String(item[column.key] || 'N/A')))];
                 options = uniqueValues.filter(v => v !== 'N/A' && v !== '').sort();
             }
         }
         
-        // Check if filter should be a text input (no optionsKey or special handling for dynamic text fields)
-        const isTextInputFilter = !column.optionsKey || (column.key === 'institucion' || column.key === 'impacto' || column.key === 'nombre' || column.key === 'OKRs' || column.key === 'ahorro' || column.key === 'situacion'); // Explicit text fields
+        const isTextInputFilter = !column.optionsKey || (column.key === 'institucion' || column.key === 'impacto' || column.key === 'nombre' || column.key === 'OKRs' || column.key === 'ahorro' || column.key === 'situacion'); 
         
         return (
             <th 
@@ -235,7 +285,6 @@ const PolicyTable = ({ db, onOpenForm, userId }) => {
                 className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider whitespace-nowrap"
             >
                 <div className="flex flex-col space-y-1">
-                    {/* Sort Control */}
                     <div className="flex items-center">
                         <span 
                             className={`cursor-pointer font-medium ${column.sortable ? 'hover:text-gray-900 transition-colors' : ''}`}
@@ -246,23 +295,20 @@ const PolicyTable = ({ db, onOpenForm, userId }) => {
                         {sortIcon}
                     </div>
                     
-                    {/* Filter/Search Control */}
                     {column.filterable && (
                         isTextInputFilter ? (
-                            // Text Input for fields like Nombre, Institucion, Impacto, Situacion
                             <input
                                 type="text"
                                 placeholder={`Search ${column.label}`}
                                 value={currentFilters[column.key] || ''}
                                 onChange={(e) => onFilterChange(column.key, e.target.value)}
-                                className="text-xs p-1 border border-gray-300 rounded-lg focus:ring-amber-500 focus:border-amber-500 min-w-[100px] text-gray-700"
+                                className="text-xs p-1 border border-gray-300 rounded-lg focus:ring-sky-500 focus:border-sky-500 min-w-[100px] text-gray-700"
                             />
                         ) : (
-                            // Select Dropdown for predefined options
                             <select
                                 value={currentFilters[column.key] || ALL_FILTER_OPTION}
                                 onChange={(e) => onFilterChange(column.key, e.target.value)}
-                                className="text-xs p-1 border border-gray-300 rounded-lg bg-white focus:ring-amber-500 focus:border-amber-500 min-w-[100px] text-gray-700"
+                                className="text-xs p-1 border border-gray-300 rounded-lg bg-white focus:ring-sky-500 focus:border-sky-500 min-w-[100px] text-gray-700"
                             >
                                 <option value={ALL_FILTER_OPTION}>{ALL_FILTER_OPTION}</option>
                                 {options.map(option => (
@@ -276,63 +322,14 @@ const PolicyTable = ({ db, onOpenForm, userId }) => {
         );
     };
 
-    // 3. REAL PDF Download Function 
-    const exportTableToPDF = (data, columns, filename) => {
-        if (data.length === 0) {
-            alert(`No data available to download for ${filename.replace('.pdf', '')}.`);
-            return;
-        }
 
-        const doc = new jsPDF({ orientation: 'l' }); 
-
-        // Filter columns to exclude 'Acciones' and map headers/body
-        const filteredColumns = columns.filter(col => col.key !== 'actions');
-        
-        const head = [filteredColumns.map(col => col.label)];
-        const body = data.map(item => {
-            return filteredColumns.map(col => {
-                const value = item[col.key];
-                // Apply formatting for currency field
-                if (col.key === 'ahorro' && typeof value === 'number') {
-                    // Use Intl.NumberFormat to format the currency
-                    return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(value);
-                }
-                // Display 'View Link' for URL fields
-                 if (col.key === 'archivo' || col.key === 'ayudaMemoria') {
-                    return value ? 'View Link' : 'N/A';
-                }
-                // Truncate situacion if too long for PDF
-                if (col.key === 'situacion' && typeof value === 'string' && value.length > 50) {
-                    return value.substring(0, 47) + '...';
-                }
-                return String(value || '');
-            });
-        });
-
-        // Use autoTable plugin
-        doc.autoTable({
-            head: head,
-            body: body,
-            startY: 15,
-            theme: 'striped',
-            headStyles: { fillColor: [245, 158, 11] }, // Amber color for header
-            didDrawPage: function (data) {
-                // Header/Title
-                doc.setFontSize(18);
-                doc.text(filename.replace('.pdf', ''), data.settings.margin.left, 10);
-            }
-        });
-
-        doc.save(filename);
+    // 3. SEPARATED DOWNLOAD HANDLERS
+    const handleDownloadAgenda = () => {
+        exportTableToPDF(finalAgendaItems, AGENDA_COLUMNS, 'Agenda_Items.pdf');
     };
-    
-    // Wrapper to handle the correct data/columns based on tab
-    const handleDownload = (tab) => {
-        if (tab === 'agenda') {
-            exportTableToPDF(finalAgendaItems, AGENDA_COLUMNS, 'Agenda_Items.pdf');
-        } else if (tab === 'milestones') {
-            exportTableToPDF(finalMilestones, MILESTONE_COLUMNS, 'Milestones_Logros.pdf');
-        }
+
+    const handleDownloadMilestones = () => {
+        exportTableToPDF(finalMilestones, MILESTONE_COLUMNS, 'Milestones_Logros.pdf');
     };
 
 
@@ -341,7 +338,7 @@ const PolicyTable = ({ db, onOpenForm, userId }) => {
         if (isLoading) {
             return (
                 <div className="flex justify-center items-center h-64">
-                    <Loader2 className="w-6 h-6 text-amber-600 animate-spin" />
+                    <Loader2 className="w-6 h-6 text-sky-600 animate-spin" />
                     <p className="ml-3 text-gray-600">Loading policy records...</p>
                 </div>
             );
@@ -394,7 +391,7 @@ const PolicyTable = ({ db, onOpenForm, userId }) => {
                         <tbody className="bg-white divide-y divide-gray-200">
                             {finalItems.length > 0 ? (
                                 isAgenda ? (
-                                    finalItems.map(item => (
+                                    <>{finalItems.map(item => (
                                         <AgendaTableRow
                                             key={item.id}
                                             item={item}
@@ -402,9 +399,9 @@ const PolicyTable = ({ db, onOpenForm, userId }) => {
                                             onDelete={() => handleDelete('agenda', item.id)}
                                             onSave={handleUpdate}
                                         />
-                                    ))
+                                    ))}</>
                                 ) : (
-                                    finalItems.map(item => (
+                                    <>{finalItems.map(item => (
                                         <MilestoneTableRow
                                             key={item.id}
                                             item={item}
@@ -412,7 +409,7 @@ const PolicyTable = ({ db, onOpenForm, userId }) => {
                                             onDelete={() => handleDelete('milestones', item.id)}
                                             onSave={handleUpdate}
                                         />
-                                    ))
+                                    ))}</>
                                 )
                             ) : (
                                 <tr><td colSpan={columns.length} className="px-6 py-4 text-center text-gray-500">No records found matching criteria.</td></tr>
@@ -437,43 +434,45 @@ const PolicyTable = ({ db, onOpenForm, userId }) => {
                     </TabButton>
                 </div>
                 <div className="flex space-x-2">
-                    {/* Agenda Controls (Swapped order) */}
+                    {/* Agenda Controls */}
                     {activeTab === 'agenda' && (
                         <>
                             <button
-                                onClick={() => onOpenForm('agenda')}
-                                className="flex items-center space-x-2 bg-amber-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-amber-700 transition shadow-md"
-                            >
-                                <PlusCircle className="w-4 h-4" />
-                                <span>Add Agenda Item</span>
-                            </button>
-                            <button
-                                onClick={() => handleDownload('agenda')}
+                                // FIXED: Call specific Agenda download handler
+                                onClick={handleDownloadAgenda}
                                 className="flex items-center space-x-2 bg-gray-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-600 transition shadow-md"
                                 title="Download Agenda Table as PDF"
                             >
                                 <Download className="w-4 h-4" />
                                 <span>Download PDF</span>
                             </button>
+                            <button
+                                onClick={() => onOpenForm('agenda')}
+                                className="flex items-center space-x-2 bg-sky-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-sky-700 transition shadow-md"
+                            >
+                                <PlusCircle className="w-4 h-4" />
+                                <span>Add Agenda Item</span>
+                            </button>
                         </>
                     )}
-                    {/* Milestone Controls (Swapped order) */}
+                    {/* Milestone Controls */}
                     {activeTab === 'milestones' && (
                          <>
                             <button
-                                onClick={() => onOpenForm('milestone')}
-                                className="flex items-center space-x-2 bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-green-700 transition shadow-md"
-                            >
-                                <PlusCircle className="w-4 h-4" />
-                                <span>Add Milestone</span>
-                            </button>
-                            <button
-                                onClick={() => handleDownload('milestones')}
+                                // FIXED: Call specific Milestones download handler
+                                onClick={handleDownloadMilestones}
                                 className="flex items-center space-x-2 bg-gray-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-600 transition shadow-md"
                                 title="Download Milestones Table as PDF"
                             >
                                 <Download className="w-4 h-4" />
                                 <span>Download PDF</span>
+                            </button>
+                            <button
+                                onClick={() => onOpenForm('milestone')}
+                                className="flex items-center space-x-2 bg-sky-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-sky-700 transition shadow-md"
+                            >
+                                <PlusCircle className="w-4 h-4" />
+                                <span>Add Milestone</span>
                             </button>
                         </>
                     )}

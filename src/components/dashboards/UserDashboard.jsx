@@ -12,7 +12,8 @@ import { useTranslation } from '../../context/TranslationContext.jsx'; // Import
 
 const DashboardMetric = ({ value, label, color = 'text-amber-600', icon: Icon, subLabel = null }) => (
     <div className="p-4 bg-white rounded-xl shadow-lg flex flex-col items-center justify-center h-full">
-        {Icon && <Icon className={`w-6 h-6 ${color}`} />}
+        {/* Updated default icon color */}
+        {Icon && <Icon className={`w-6 h-6 ${color === 'text-amber-600' ? 'text-sky-600' : color}`} />}
         <p className={`text-4xl font-extrabold ${color}`}>{value}</p>
         {subLabel && <p className="text-sm font-semibold text-gray-700 mt-1">{subLabel}</p>}
         <p className="text-sm text-gray-500 mt-1 text-center">{label}</p>
@@ -21,6 +22,7 @@ const DashboardMetric = ({ value, label, color = 'text-amber-600', icon: Icon, s
 
 const ChartContainer = ({ title, icon: Icon, children }) => (
     <div className="bg-white rounded-xl shadow-lg overflow-hidden h-72 flex flex-col">
+        {/* CardTitle handles its own color now */}
         <CardTitle title={title} icon={Icon || BarChart2} />
         <div className="p-4 flex-1 flex items-center justify-center">
             {children}
@@ -37,7 +39,8 @@ const RingChartMock = ({ activeCount, totalCount, label }) => {
                 <div className="text-xl font-bold text-gray-700">{activeCount}</div>
             </div>
             <div className="text-center">
-                <p className="text-2xl font-bold text-amber-600">{percentage}%</p>
+                {/* Updated text color from amber-600 to sky-600 */}
+                <p className="text-2xl font-bold text-sky-600">{percentage}%</p>
                 <p className="text-xs text-gray-500">{label} ({totalCount} total)</p>
             </div>
         </div>
@@ -49,7 +52,8 @@ const PieChartInstitucionesMock = ({ data, totalItems, t }) => { // Added t prop
     const chartData = Object.entries(data).map(([key, count], index) => ({
         key,
         percentage: totalCount > 0 ? (count / totalCount) * 100 : 0,
-        color: ['bg-gray-700', 'bg-amber-600', 'bg-orange-500', 'bg-red-500', 'bg-blue-500'][index % 5],
+        // Updated colors: use sky-600 as the primary chart color
+        color: ['bg-sky-600', 'bg-gray-700', 'bg-blue-500', 'bg-red-500', 'bg-green-500'][index % 5],
         count: count,
     })).sort((a, b) => b.count - a.count); 
 
@@ -248,8 +252,9 @@ const UserDashboardDisplay = ({ db }) => {
     
     if (isLoading) {
          return (
-            <div className="flex justify-center items-center p-8 min-h-screen bg-gray-50">
-                <Loader2 className="w-8 h-8 text-amber-600 animate-spin" />
+            <div className="flex justify-center items-center p-8 min-h-screen bg-[#FAFAFA]">
+                {/* Updated spinner color from amber-600 to sky-600 */}
+                <Loader2 className="w-8 h-8 text-sky-600 animate-spin" />
                 <p className="ml-3 text-gray-600">{t('button.initializing')}</p>
             </div>
         );
@@ -261,8 +266,9 @@ const UserDashboardDisplay = ({ db }) => {
 
     // Render Dashboard UI
     return (
-        <div className="min-h-screen bg-gray-50 p-4 sm:p-6 lg:p-8">
-            <header className="flex justify-between items-center p-4 bg-amber-600 rounded-xl shadow-md mb-6">
+        <div className="min-h-screen bg-[#FAFAFA] p-4 sm:p-6 lg:p-8">
+            {/* Updated header background from amber-600 to sky-600 */}
+            <header className="flex justify-between items-center p-4 bg-sky-600 rounded-xl shadow-md mb-6">
                 <h1 className="text-2xl font-bold text-white flex items-center">
                     <User className="w-6 h-6 mr-2" />
                     {t('menu.resumen')} Dashboard
@@ -346,7 +352,8 @@ const UserDashboardDisplay = ({ db }) => {
                             value={m.value} 
                             label={m.label} 
                             subLabel={m.subLabel}
-                            color="text-orange-600" 
+                            // Updated text color from orange-600 to sky-600
+                            color="text-sky-600" 
                         />
                     ))}
                 </div>
@@ -364,7 +371,8 @@ const UserDashboardDisplay = ({ db }) => {
                             key={tipo}
                             value={count} 
                             label={tipo} 
-                            color="text-amber-700" 
+                            // Updated text color from amber-700 to sky-700
+                            color="text-sky-700" 
                         />
                     ))}
                 </div>

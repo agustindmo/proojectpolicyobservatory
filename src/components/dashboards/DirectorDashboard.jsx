@@ -9,10 +9,11 @@ import { ref, onValue } from 'firebase/database';
 
 // --- Local Utility Components for Visualization ---
 const DashboardMetric = ({ value, label, color = 'text-amber-600', icon: Icon }) => (
+    // Updated default color to sky-600
     <div className="p-4 bg-white rounded-xl shadow-lg flex flex-col items-center justify-center h-full">
         <div className="flex items-center space-x-2">
-            {Icon && <Icon className={`w-6 h-6 ${color}`} />}
             <p className={`text-3xl font-extrabold ${color}`}>{value}</p>
+            {Icon && <Icon className={`w-6 h-6 ${color}`} />}
         </div>
         <p className="text-sm text-gray-500 mt-1 text-center">{label}</p>
     </div>
@@ -34,7 +35,8 @@ const PieChartMock = ({ data }) => {
     const chartData = Object.entries(data).map(([key, count], index) => ({
         key,
         percentage: total > 0 ? (count / total) * 100 : 0,
-        color: ['bg-amber-600', 'bg-sky-500', 'bg-green-500', 'bg-red-500'][index % 4],
+        // Updated colors: using sky-600 instead of amber-600
+        color: ['bg-sky-600', 'bg-blue-500', 'bg-green-500', 'bg-red-500'][index % 4],
         count: count,
     }));
 
@@ -57,7 +59,7 @@ const PieChartMock = ({ data }) => {
             <div className="text-sm space-y-1">
                 {chartData.map(item => (
                     <p key={item.key} className="flex items-center text-gray-700">
-                        <span className={`w-2 h-2 mr-2 ${item.color} rounded-full`}></span>
+                        <span className={`w-2 h-2 mr-2 ${item.color.replace('bg-', 'text-')} rounded-full`}></span>
                         {item.key}: {item.count} ({item.percentage.toFixed(1)}%)
                     </p>
                 ))}
@@ -170,7 +172,8 @@ const DirectorDashboardDisplay = ({ db }) => {
     if (isLoading) {
         return (
             <div className="flex justify-center items-center p-8">
-                <Loader2 className="w-8 h-8 text-amber-600 animate-spin" />
+                {/* Updated spinner color from amber-600 to sky-600 */}
+                <Loader2 className="w-8 h-8 text-sky-600 animate-spin" />
                 <p className="ml-3 text-gray-600">Loading Logros Data...</p>
             </div>
         );
@@ -179,11 +182,11 @@ const DirectorDashboardDisplay = ({ db }) => {
 
     // 3. Render Dashboard UI
     return (
-        <div className="min-h-screen bg-gray-50 p-4 sm:p-6 lg:p-8">
-            <header className="flex justify-between items-center p-4 bg-amber-600 rounded-xl shadow-md mb-6">
+        <div className="min-h-screen bg-[#FAFAFA] p-4 sm:p-6 lg:p-8">
+            <header className="flex justify-between items-center p-4 bg-sky-600 rounded-xl shadow-md mb-6">
                 <h1 className="text-2xl font-bold text-white flex items-center">
                     <Briefcase className="w-6 h-6 mr-2" />
-                    Logros (Achievements) Dashboard - Milestones Data
+                    Achievements Dashboard - Milestones Data
                 </h1>
             </header>
 
@@ -225,7 +228,8 @@ const DirectorDashboardDisplay = ({ db }) => {
                             key={tipo}
                             value={count} 
                             label={`Count: ${tipo}`} 
-                            color="text-amber-600"
+                            // Updated text color from amber-600 to sky-600
+                            color="text-sky-600"
                             icon={CheckCircle}
                         />
                     ))}
@@ -238,7 +242,8 @@ const DirectorDashboardDisplay = ({ db }) => {
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
                     {Object.entries(tipoDeActoCounts).map(([tipo, count]) => (
                         <div key={tipo} className="bg-gray-50 p-3 rounded-lg border border-gray-200 text-center">
-                            <p className="text-2xl font-bold text-amber-700">{count}</p>
+                            {/* Updated text color from amber-700 to sky-700 */}
+                            <p className="text-2xl font-bold text-sky-700">{count}</p>
                             <p className="text-xs text-gray-500 mt-1 truncate" title={tipo}>{tipo}</p>
                         </div>
                     ))}
@@ -267,7 +272,8 @@ const DirectorDashboardDisplay = ({ db }) => {
                                             <span className="text-xs w-24 truncate text-right text-gray-500">{count}</span>
                                             <div className="flex-1 bg-gray-200 rounded-full h-3">
                                                 <div 
-                                                    className="bg-amber-600 h-3 rounded-full transition-all duration-500" 
+                                                    // Updated background color from amber-600 to sky-600
+                                                    className="bg-sky-600 h-3 rounded-full transition-all duration-500" 
                                                     style={{ width: `${(count / totalCount) * 100}%` }}
                                                 ></div>
                                             </div>
